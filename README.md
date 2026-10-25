@@ -108,6 +108,16 @@ oralab exec dbca -help
 
 OraLab preserves each argument and the native command's exit status. It does not interpret SQL, mount arbitrary host files, or start a second Oracle container for a utility command.
 
+## Manager UI
+
+Run `oralab ui` to open the localhost Manager. It presents the host, Docker, Oracle container, and database state together with safe lifecycle controls.
+
+![OraLab Manager environment and Oracle lifecycle controls](docs/1.png)
+
+The resource view shows the configured CPU and memory limits, current container usage, and persistent Oracle data mount.
+
+![OraLab Manager resource limits and current usage](docs/2.png)
+
 ## Connections and interfaces
 
 - Oracle listener: `127.0.0.1:1521`

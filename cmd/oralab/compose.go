@@ -306,6 +306,7 @@ func (a app) waitForComposeReadiness(ctx context.Context, root string, report fu
 func (a app) v2Up(root string, seconds int) int {
 	ctx, cancel := context.WithTimeout(context.Background(), time.Duration(seconds)*time.Second)
 	defer cancel()
+	fmt.Fprintln(a.stdout, "[1/4] Checking Docker Compose and the OraLab project")
 	if err := requireComposeFile(root); err != nil {
 		fmt.Fprintf(a.stderr, "oralab: %v\n", err)
 		return 1
@@ -332,19 +333,22 @@ func (a app) v2Up(root string, seconds int) int {
 		fmt.Fprintf(a.stderr, "oralab: %v\n", err)
 		return 1
 	}
-	fmt.Fprintln(a.stdout, "[..] Starting Oracle through Docker Compose")
+	fmt.Fprintf(a.stdout, "[2/4] Preparing Oracle image %s\n", image)
+	fmt.Fprintln(a.stdout, "      Docker will show pull progress below when the image is not cached locally.")
 	if err := a.runCompose(ctx, root, a.stdin, a.stdout, a.stderr, "up", "--detach", composeService); err != nil {
 		fmt.Fprintf(a.stderr, "oralab: start Oracle with Docker Compose: %v\n", err)
 		return 1
 	}
-	fmt.Fprintln(a.stdout, "[..] Waiting for Oracle readiness")
+	fmt.Fprintln(a.stdout, "[3/4] Oracle container started; waiting for database readiness")
+	fmt.Fprintln(a.stdout, "      First-time database creation can take several minutes. In another terminal, run: oralab logs --follow")
 	state, err := a.waitForComposeReadiness(ctx, root, func(update composePS) {
 		if update.Health != "" {
-			fmt.Fprintf(a.stdout, "[..] Oracle is %s (health=%s)\n", update.State, update.Health)
+			fmt.Fprintf(a.stdout, "      Oracle container: %s (health: %s)\n", update.State, update.Health)
 		}
 	})
 	if err != nil {
 		fmt.Fprintf(a.stderr, "oralab: Oracle did not become ready: %v\n", err)
+		fmt.Fprintln(a.stderr, "oralab: inspect startup output with: oralab logs --tail 200")
 		return 1
 	}
 	if err := writeLabState(root, image); err != nil {
@@ -352,9 +356,10 @@ func (a app) v2Up(root string, seconds int) int {
 		return 1
 	}
 	if state.Health == "" {
-		fmt.Fprintln(a.stdout, "[WARN] The configured image has no Compose-visible health check; the container is running but database readiness was not independently verified.")
+		fmt.Fprintln(a.stdout, "[4/4] Oracle container is running")
+		fmt.Fprintln(a.stdout, "[WARN] The configured image has no Compose-visible health check; database readiness was not independently verified.")
 	} else {
-		fmt.Fprintln(a.stdout, "[OK] Oracle Database is running and ready")
+		fmt.Fprintln(a.stdout, "[4/4] Oracle Database is running and ready")
 	}
 	if err := a.startManager(root); err != nil {
 		fmt.Fprintf(a.stderr, "[WARN] OraLab Manager did not start automatically: %v\nRun: oralab ui\n", err)

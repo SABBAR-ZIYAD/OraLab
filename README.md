@@ -67,6 +67,8 @@ Step 4 — start the lab. The first image download and database initialization c
 oralab up
 ```
 
+`oralab up` prints four clear startup stages, leaves Docker's image-download progress visible, and reports container health while Oracle initializes. For the full Oracle initialization stream, open another terminal and run `oralab logs --follow`.
+
 Step 5 — verify and connect:
 
 ```console

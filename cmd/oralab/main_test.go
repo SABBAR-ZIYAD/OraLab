@@ -134,8 +134,11 @@ func TestUpUsesComposeLifecycle(t *testing.T) {
 		t.Fatalf("compose calls = %#v", runner.calls)
 	}
 	for _, expected := range []string{
-		"Starting Oracle through Docker Compose",
-		"Waiting for Oracle readiness",
+		"[1/4] Checking Docker Compose and the OraLab project",
+		"[2/4] Preparing Oracle image",
+		"Docker will show pull progress below",
+		"[3/4] Oracle container started; waiting for database readiness",
+		"oralab logs --follow",
 		"Oracle Database is running and ready",
 	} {
 		if !strings.Contains(stdout.String(), expected) {

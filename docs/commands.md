@@ -22,6 +22,8 @@ Do not put a real password in shell history. OraLab writes `.env` with mode `060
 
 Validates Docker Compose, reads the Oracle image from `compose.yaml`, rejects an unsafe legacy-container or image/data combination, runs `docker compose up --detach oracle`, and waits for Compose-visible readiness. The default timeout is 1800 seconds because first initialization can be slow. It also starts the localhost Manager when possible.
 
+Startup output is grouped into four stages: project checks, image preparation (including Docker's native pull progress when needed), container startup/readiness, and the final ready state. During a long first initialization, `oralab logs --follow` provides the full Oracle log stream in a second terminal. If readiness fails, OraLab prints the bounded log command to use for diagnosis.
+
 `up` is idempotent. It does not force recreation, delete the container, or delete the volume.
 
 ### `oralab status`

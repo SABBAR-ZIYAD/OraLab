@@ -38,6 +38,10 @@ Gracefully stops the `oracle` service with a default 600-second timeout. It neve
 
 Checks Docker Compose V2, local context policy, required files, rendered `services.oracle.image`, legacy-container conflicts, and image-safety state. Diagnostics do not print `ORACLE_PWD`.
 
+### `oralab update [--check]`
+
+Queries GitHub Releases for a newer version of OraLab, downloads the corresponding platform binary and SHA-256 checksums, verifies integrity, and updates the installed executable in place atomically without requiring manual reinstall scripts.
+
 ## Native Oracle utilities
 
 All utility commands use `docker compose exec --user oracle oracle ...`. Arguments are passed as separate process arguments without a host shell. OraLab preserves standard input, output, error, Ctrl+C behavior through the Docker CLI, and the utility exit status. A TTY is requested only when both input and output are real terminals; pipes use Compose `--no-tty`.

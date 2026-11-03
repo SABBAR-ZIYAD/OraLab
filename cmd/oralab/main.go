@@ -65,6 +65,8 @@ func (a app) run(args []string) int {
 	case "version", "--version":
 		fmt.Fprintf(a.stdout, "oralab %s\n", version)
 		return 0
+	case "update":
+		return a.v2Update(commandArgs)
 	}
 	if command == "init" || command == "setup" {
 		if command == "setup" {
@@ -577,6 +579,7 @@ Commands:
   ui [--port PORT] [--no-open]
                               Open the local Compose status manager
   doctor                     Check Docker Compose and project configuration
+  update [--check]           Update OraLab to the latest release
   version                    Show the OraLab version
   help                       Show this help
 

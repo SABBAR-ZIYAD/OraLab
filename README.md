@@ -92,6 +92,7 @@ oralab stop                       Gracefully stop Oracle and preserve all data
 oralab logs                       Show the latest 200 Oracle log lines
 oralab logs --follow              Follow Oracle logs until Ctrl+C
 oralab doctor                     Diagnose the local configuration
+oralab update                     Update OraLab to the latest release
 oralab ui                         Open the localhost manager
 ```
 
@@ -152,6 +153,7 @@ Image substitution is best-effort and is not an automatic database upgrade. You 
 ## More documentation
 
 - [Command reference](docs/commands.md)
+- [File and directory map](docs/storage-map.md)
 - [Architecture and security](docs/architecture.md)
 - [Compose lifecycle decision](docs/adr-0001-compose-lifecycle.md)
 - [Safe migration from V1](docs/migration.md)

@@ -142,7 +142,8 @@ func legacyContainerExists(ctx context.Context, a app, root string) (bool, error
 	if err == nil {
 		return true, nil
 	}
-	if strings.Contains(strings.ToLower(stderr.String()), "no such object") || strings.Contains(strings.ToLower(stderr.String()), "not found") {
+	errDetail := strings.ToLower(stderr.String())
+	if strings.Contains(errDetail, "no such object") || strings.Contains(errDetail, "no such container") || strings.Contains(errDetail, "not found") {
 		return false, nil
 	}
 	return false, commandError("inspect existing OraLab container", err, stderr.String())

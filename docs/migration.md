@@ -36,10 +36,12 @@ docker rm oralab-oracle
 
 This command does not remove a named volume unless a volume-removal option is added. Do not add `-v`, do not run `docker volume rm`, and do not run a system prune.
 
-Install V2, return to the existing lab directory, and run plain `oralab init`. After confirming the legacy container is absent and `oralab-oradata` has OraLab's ownership label, V2 installs its embedded `.env.example` and `compose.yaml`, records the original image guard, and preserves the existing `.env` byte-for-byte. Do not pass resource/password options during this handover. Then run:
+Install V2 and return to the existing lab directory. Use the compatibility override for the initial V1 handover because a V1 directory contains only `.env` and is not yet a complete V2 workspace. After confirming the legacy container is absent and `oralab-oradata` has OraLab's ownership label, V2 installs its embedded `.env.example` and `compose.yaml`, records the original image guard, and preserves the existing `.env` byte-for-byte. Do not pass resource/password options during this handover.
+
+The following plain `oralab doctor` command recognizes the now-complete older workspace, copies its configuration to the canonical global workspace at `~/.oralab`, and leaves the original files unchanged:
 
 ```console
-oralab init
+oralab --project-dir . init
 oralab doctor
 oralab up
 oralab status

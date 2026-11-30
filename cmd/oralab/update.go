@@ -136,17 +136,26 @@ func (a app) executeUpdate(ctx context.Context, mgr updateManager, checkOnly boo
 	latestVersion := strings.TrimPrefix(release.TagName, "v")
 	currentVersion := strings.TrimPrefix(version, "v")
 
+	displayCurrent := version
+	if displayCurrent != "dev" && !strings.HasPrefix(displayCurrent, "v") {
+		displayCurrent = "v" + displayCurrent
+	}
+	displayLatest := release.TagName
+	if !strings.HasPrefix(displayLatest, "v") {
+		displayLatest = "v" + displayLatest
+	}
+
 	if currentVersion != "dev" && currentVersion == latestVersion {
-		fmt.Fprintf(a.stdout, "OraLab is already up to date (%s).\n", version)
+		fmt.Fprintf(a.stdout, "OraLab is already up to date (%s). Nothing to update.\n", displayCurrent)
 		return 0
 	}
 
 	if checkOnly {
-		fmt.Fprintf(a.stdout, "A new version of OraLab is available: %s (current: %s)\nRun 'oralab update' to upgrade.\n", release.TagName, version)
+		fmt.Fprintf(a.stdout, "A new version of OraLab is available: %s (current: %s)\nRun 'oralab update' to upgrade.\n", displayLatest, displayCurrent)
 		return 0
 	}
 
-	fmt.Fprintf(a.stdout, "Found new version %s (current: %s). Updating...\n", release.TagName, version)
+	fmt.Fprintf(a.stdout, "Found new version %s (current: %s). Updating...\n", displayLatest, displayCurrent)
 
 	osName := runtime.GOOS
 	arch := runtime.GOARCH

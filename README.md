@@ -2,20 +2,21 @@
 
 OraLab is a small, local development wrapper around Docker Compose and Oracle Database. It runs the unmodified official Oracle Database 19c Enterprise image, keeps database files in the external Docker volume `oralab-oradata`, publishes Oracle only on loopback, and exposes the image's native tools through short commands. Docker Compose is the lifecycle source of truth; OraLab never rebuilds Oracle and never deletes database data.
 
+OraLab manages **one Oracle database per computer user**. Its canonical configuration is stored in `%USERPROFILE%\.oralab` on Windows or `~/.oralab` on Linux and macOS, while the database files remain in the single Docker volume `oralab-oradata`. Commands can therefore be run from any directory; separate folders do not create separate databases.
+
 ## Quick start for Windows
 
-This walkthrough starts with downloading the project and ends at a working SQL*Plus prompt. You only need one OraLab folder. After cloning the repository, stay in that folder—do not create another `my-oracle-lab` folder inside it.
+This walkthrough installs OraLab globally in one command and ends at a working SQL*Plus prompt. Once installed, you can run `oralab` commands from **any** Command Prompt (`cmd`) or PowerShell directory.
 
-### 1. Install the prerequisites
+### 1. Install the prerequisite
 
 Before continuing, install:
 
-- [Git for Windows](https://git-scm.com/download/win)
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/)
 
 Start Docker Desktop and wait until it says the engine is running. Docker must have at least 6 GiB of memory available. You should also have at least 20 GiB of free disk space; 30 GiB is recommended.
 
-OraLab and the Oracle image require a 64-bit Intel or AMD computer. ARM computers are not part of this beginner setup.
+OraLab and the Oracle image require a 64-bit Intel or AMD computer. ARM computers are not part of this beginner setup. You do **not** need Git to install or use OraLab.
 
 ### 2. Prepare your Oracle account once
 
@@ -25,49 +26,23 @@ OraLab and the Oracle image require a 64-bit Intel or AMD computer. ARM computer
 
 OraLab does not distribute Oracle Database. The official image is downloaded directly from Oracle after you accept its terms.
 
-### 3. Download OraLab
+### 3. Install OraLab globally
 
 Open PowerShell and run:
 
 ```powershell
-git clone https://github.com/SABBAR-ZIYAD/OraLab.git
-cd OraLab
+irm https://raw.githubusercontent.com/SABBAR-ZIYAD/OraLab/main/install.ps1 | iex
 ```
 
-The `OraLab` directory is now both the project directory and your lab directory. Keep running the remaining commands from this directory.
+This downloads the latest verified OraLab release, installs `oralab.exe`, and adds it to your Windows `PATH` so it works from any Command Prompt (`cmd`) or PowerShell window.
 
-### 4. Install the `oralab` command
-
-```powershell
-.\install.cmd
-```
-
-Close PowerShell, open a new PowerShell window, return to the cloned directory, and verify the installation:
+Verify the installation (open a new `cmd` or PowerShell window if needed):
 
 ```powershell
-cd path\to\OraLab
 oralab version
 ```
 
-Replace `path\to\OraLab` with the actual location of your clone. For example:
-
-```powershell
-cd C:\Users\YourName\OraLab
-```
-
-### 5. Initialize the lab
-
-Make sure Docker Desktop is running, then run:
-
-```powershell
-oralab init
-```
-
-OraLab asks you to create and confirm an Oracle database password. Nothing appears while you type the password; this is normal and keeps it private. Use at least eight characters with an uppercase letter, a lowercase letter, and a number.
-
-Initialization creates the local configuration and persistent Oracle storage. If `.env` and `compose.yaml` already exist, the directory is already initialized; use `oralab doctor` instead of creating another folder.
-
-### 6. Sign Docker in to Oracle
+### 4. Sign Docker in to Oracle
 
 ```powershell
 docker login container-registry.oracle.com
@@ -75,15 +50,25 @@ docker login container-registry.oracle.com
 
 Enter your Oracle Container Registry username and password when Docker asks. Docker stores this login, so you normally do this only once. If you have already logged in successfully, you can skip this step.
 
-### 7. Start Oracle Database
+### 5. Start Oracle Database (from anywhere)
+
+Make sure Docker Desktop is running, open Command Prompt (`cmd`) or PowerShell anywhere, and run:
 
 ```powershell
 oralab up
 ```
 
-The first run downloads the large Oracle image and creates the database, so it can take 10–30 minutes depending on the computer and internet connection. Leave the PowerShell window open. OraLab reports progress and returns when Oracle is ready.
+*(You can also run `oralab start`.)*
 
-To watch the full Oracle startup log, open a second PowerShell window in the same `OraLab` directory and run:
+On your first run, OraLab automatically initializes its global workspace in `%USERPROFILE%\.oralab` and asks you to create and confirm an Oracle database password. Nothing appears while you type the password; this is normal and keeps it private. Use at least eight characters with an uppercase letter, a lowercase letter, and a number.
+
+> **Optional:** To customize CPU or memory limits before starting, run `oralab init --cpus 4 --memory 8g` from any directory. It always configures the same global workspace unless the legacy `--project-dir` compatibility option is explicitly supplied.
+
+If you used an older OraLab version with `.env`, `.env.example`, and `compose.yaml` in a project folder, run any OraLab command once from that folder. OraLab safely copies those configuration files to the global workspace and leaves the originals unchanged as a backup. It continues using the same database volume; it does not create or copy database data.
+
+The first `oralab up` downloads the large Oracle image and creates the database, so it can take 10–30 minutes depending on the computer and internet connection. Leave the terminal window open. OraLab reports progress and returns when Oracle is ready.
+
+To watch the full Oracle startup log, open a second `cmd` or PowerShell window and run:
 
 ```powershell
 oralab logs --follow
@@ -91,9 +76,9 @@ oralab logs --follow
 
 Press `Ctrl+C` to stop watching the log; this does not stop Oracle.
 
-### 8. Open SQL*Plus
+### 6. Open SQL*Plus
 
-Check the database and open its SQL shell:
+Check the database and open its SQL shell from any directory:
 
 ```powershell
 oralab status
@@ -109,17 +94,17 @@ SELECT SYSDATE FROM DUAL;
 EXIT;
 ```
 
-`ORCLPDB1` is the default pluggable database where you normally create lab users and schemas. `EXIT` returns to PowerShell.
+`ORCLPDB1` is the default pluggable database where you normally create lab users and schemas. `EXIT` returns to your terminal.
 
-### 9. Stop and restart later
+### 7. Stop and restart later
 
-Stop Oracle safely without deleting your database:
+Stop Oracle safely from any directory without deleting your database:
 
 ```powershell
 oralab stop
 ```
 
-Start it again later from the same directory:
+Start it again later from any directory:
 
 ```powershell
 oralab up
@@ -127,15 +112,29 @@ oralab up
 
 Your database files remain in the Docker volume named `oralab-oradata`.
 
+### 8. Update OraLab
+
+Whenever a new version of OraLab is published on GitHub, update it from any `cmd` or PowerShell window by running:
+
+```powershell
+oralab update
+```
+
+If an update is available, OraLab downloads, verifies, and replaces itself automatically. If you are already on the latest version, it reports that there is nothing to update.
+
 ## If setup does not finish
 
-### PowerShell says `oralab` is not recognized
+### `cmd` or PowerShell says `oralab` is not recognized
 
-Close PowerShell and open a new window so it can see the updated `PATH`, then run `oralab version` again. You do not need to run the installer from a nested directory.
+Close your terminal and open a new `cmd` or PowerShell window so it loads the updated `PATH`, then run `oralab version` again.
 
-### `oralab init` reports `context deadline exceeded`
+### `oralab init` or `oralab up` reports `context deadline exceeded`
 
-Docker Desktop did not answer in time. Make sure Docker Desktop is fully running, then run `oralab init` again from the same cloned `OraLab` directory. OraLab will not overwrite a completed configuration.
+Docker Desktop did not answer in time. Make sure Docker Desktop is fully running, then run `oralab up` again. OraLab will not overwrite a completed configuration.
+
+### OraLab says the managed volume already exists but its configuration is missing
+
+An older OraLab workspace already owns the database volume. Return to the folder containing its `.env`, `.env.example`, and `compose.yaml`, then run `oralab status` once. OraLab copies that configuration to the global workspace without changing the original files or database data. Then commands work from any directory.
 
 ### The image download is denied
 
@@ -150,13 +149,13 @@ For additional help, run `oralab doctor` and see [Troubleshooting](docs/troubles
 
 ## Linux and macOS installation
 
-The same workflow applies on supported Intel/AMD 64-bit systems. Clone the repository, enter it, and run:
+The same global workflow applies on supported Intel/AMD 64-bit systems. Install OraLab globally with:
 
 ```sh
-./install.sh
+curl -fsSL https://raw.githubusercontent.com/SABBAR-ZIYAD/OraLab/main/install.sh | bash
 ```
 
-Open a new terminal and continue with `oralab version`, `oralab init`, `docker login container-registry.oracle.com`, `oralab up`, and `oralab shell` as described above.
+Open a new terminal and continue from any directory with `oralab version`, `docker login container-registry.oracle.com`, `oralab up`, and `oralab shell` (using `~/.oralab` as the global workspace).
 
 ## Everyday use
 

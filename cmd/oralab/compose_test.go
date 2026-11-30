@@ -199,7 +199,7 @@ func (e fakeProcessExitError) Error() string { return "process exited" }
 func (e fakeProcessExitError) ExitCode() int { return e.code }
 
 func TestNativeUtilityExitCodeIsPreserved(t *testing.T) {
-	root := projectFixture(t)
+	root := initializedProjectFixture(t)
 	a, _, _ := testApp(root)
 	runner := a.runner.(*fakeComposeRunner)
 	runner.run = func(args []string, _, errorOutput io.Writer) error {
@@ -218,7 +218,7 @@ func TestNativeUtilityExitCodeIsPreserved(t *testing.T) {
 }
 
 func TestStopUsesComposeStopAndNeverDestructiveCommands(t *testing.T) {
-	root := projectFixture(t)
+	root := initializedProjectFixture(t)
 	a, _, stderr := testApp(root)
 	if code := a.run([]string{"stop"}); code != 0 {
 		t.Fatalf("stop exit code %d: %s", code, stderr.String())
@@ -256,7 +256,7 @@ func TestInitPerformsGuardedV1HandoverWithoutChangingEnvironmentOrVolume(t *test
 		}
 		return nil
 	}
-	if code := a.run([]string{"init"}); code != 0 {
+	if code := a.run([]string{"--project-dir", root, "init"}); code != 0 {
 		t.Fatalf("migration init exit code %d, stderr: %s", code, stderr.String())
 	}
 	got, err := os.ReadFile(filepath.Join(root, environmentFile))

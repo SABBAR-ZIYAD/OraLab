@@ -116,13 +116,16 @@ if [[ -n "$requested_os" ]]; then
       ;;
   esac
 else
-  if [[ ! -t 0 ]]; then
+  if [[ "$detected_os" != "unknown" ]]; then
+    selected_os="$detected_os"
+  elif [[ ! -t 0 ]]; then
     echo "install.sh: interactive input is unavailable; pass --os linux or --os darwin" >&2
     exit 2
+  else
+    SELECTED_OS=""
+    select_os "$detected_os"
+    selected_os="$SELECTED_OS"
   fi
-  SELECTED_OS=""
-  select_os "$detected_os"
-  selected_os="$SELECTED_OS"
 fi
 
 if [[ "$selected_os" != "$detected_os" ]]; then
@@ -243,6 +246,6 @@ fi
 echo "[OK] Installed $install_dir/oralab"
 "$install_dir/oralab" version
 echo
-echo "OraLab is installed.$path_message"
-echo "Next: create your lab directory and follow the README Quick start."
+echo "OraLab is installed globally.$path_message"
+echo "Next: run 'oralab up' from anywhere to start Oracle Database."
 

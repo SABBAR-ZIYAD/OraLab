@@ -2,6 +2,8 @@
 
 OraLab V2 uses one lifecycle authority: Docker Compose.
 
+OraLab also uses one canonical workspace per computer user: `%USERPROFILE%\.oralab` on Windows or `~/.oralab` elsewhere. That workspace controls the single Compose project `oralab` and external volume `oralab-oradata`. Multiple source folders are not independent database instances.
+
 ```text
 terminal / browser
        |

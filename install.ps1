@@ -83,10 +83,14 @@ function Add-UnixPath([string]$InstallDirectory) {
 
 $DetectedOperatingSystem = Get-DetectedOperatingSystem
 if (-not $OperatingSystem) {
-    if ([Console]::IsInputRedirected) {
-        throw "Interactive input is unavailable. Pass -OS windows, -OS linux, or -OS darwin."
+    if ($DetectedOperatingSystem -eq "unknown") {
+        if ([Console]::IsInputRedirected) {
+            throw "Could not detect operating system. Pass -OS windows, -OS linux, or -OS darwin."
+        }
+        $OperatingSystem = Select-OperatingSystem $DetectedOperatingSystem
+    } else {
+        $OperatingSystem = $DetectedOperatingSystem
     }
-    $OperatingSystem = Select-OperatingSystem $DetectedOperatingSystem
 }
 if ($OperatingSystem -ne $DetectedOperatingSystem) {
     throw "Selected $OperatingSystem, but this shell is running on $DetectedOperatingSystem. Run the installer on the computer where OraLab will be used and select that operating system."
@@ -170,7 +174,21 @@ try {
         $InstallDirectory = Join-Path $env:LOCALAPPDATA "Programs\OraLab"
         $Destination = Join-Path $InstallDirectory "oralab.exe"
         New-Item -ItemType Directory -Force -Path $InstallDirectory | Out-Null
-        Copy-Item -Force $SourceExecutable $Destination
+        if (Test-Path $Destination) {
+            $BackupPath = "$Destination.old.$([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds())"
+            try {
+                Move-Item -Force $Destination $BackupPath
+                Copy-Item -Force $SourceExecutable $Destination
+                Remove-Item -Force $BackupPath -ErrorAction SilentlyContinue
+            } catch {
+                if (-not (Test-Path $Destination) -and (Test-Path $BackupPath)) {
+                    Move-Item -Force $BackupPath $Destination -ErrorAction SilentlyContinue
+                }
+                Copy-Item -Force $SourceExecutable $Destination
+            }
+        } else {
+            Copy-Item -Force $SourceExecutable $Destination
+        }
 
         $UserPath = [Environment]::GetEnvironmentVariable("Path", "User")
         $PathEntries = @($UserPath -split ";" | Where-Object { $_ })
@@ -200,13 +218,13 @@ try {
     }
     Write-Host ""
     if ($ChangedProfile) {
-        Write-Host "OraLab is installed. Restart your shell to load the updated PATH from $ChangedProfile."
+        Write-Host "OraLab is installed globally. Restart your terminal to load the updated PATH from $ChangedProfile."
     } elseif ($OperatingSystem -eq "windows") {
-        Write-Host "OraLab is installed. New terminal windows will use the updated PATH."
+        Write-Host "OraLab is installed globally. You can run 'oralab' from any Command Prompt (cmd) or PowerShell window."
     } else {
-        Write-Host "OraLab is installed."
+        Write-Host "OraLab is installed globally."
     }
-    Write-Host "Next: create your lab directory and follow the README Quick start."
+    Write-Host "Next: run 'oralab up' from anywhere to start Oracle Database."
 } finally {
     if (Test-Path $TemporaryDirectory) {
         Remove-Item -Recurse -Force $TemporaryDirectory

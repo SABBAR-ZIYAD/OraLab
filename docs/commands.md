@@ -1,12 +1,14 @@
 # Command reference
 
-Run commands from the lab directory, or prefix any command with `--project-dir PATH`. OraLab searches parent directories for `.env.example`, so commands also work in subdirectories of a lab.
+Run commands from anywhere. By default, every command uses the canonical global workspace at `~/.oralab` and the single Docker volume `oralab-oradata`, so OraLab manages one Oracle database per computer user. Separate working directories do not create separate databases.
+
+When the global workspace does not exist and OraLab finds a complete older local workspace in the current directory or one of its parents, it copies `.env`, `.env.example`, `compose.yaml`, and `.oralab-state` when present into `~/.oralab`. The source files are left unchanged as a backup. `--project-dir PATH` and `ORALAB_PROJECT_DIR` remain compatibility overrides for migration and troubleshooting, not a way to create another database.
 
 ## Core workflow
 
 ### `oralab init [--cpus N] [--memory SIZE] [--shm SIZE] [--password-stdin]`
 
-For a new lab, creates `.env`, `.env.example`, `compose.yaml`, and—only when it does not already exist—the external `oralab-oradata` volume. Defaults are 4 CPUs, 6 GiB RAM, and 1 GiB shared memory. It refuses to overwrite either user-owned file, refuses an unknown existing data volume, and refuses a detected V1 container.
+For a new lab, creates `.env`, `.env.example`, and `compose.yaml` in `~/.oralab` and—only when it does not already exist—the external `oralab-oradata` volume. Defaults are 4 CPUs, 6 GiB RAM, and 1 GiB shared memory. It refuses to overwrite user-owned configuration, refuses an existing volume without its original configuration, and refuses a detected V1 container. Run it from any directory; the destination remains `~/.oralab` unless an explicit compatibility override is supplied.
 
 For an explicit V1 handover after the stopped legacy container has been manually removed, plain `oralab init` can install only the missing V2 files. It requires the existing volume to carry OraLab's management label, preserves `.env` byte-for-byte, does not create or replace the volume, and records the original image guard. See [migration.md](migration.md) before using this path.
 

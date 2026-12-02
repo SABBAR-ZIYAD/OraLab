@@ -2,14 +2,26 @@ name: Release
 
 on:
   push:
-    tags:
-      - "v*"
+    branches:
+      - main
+    paths:
+      - "cmd/**"
+      - "go.mod"
+      - "go.sum"
+      - "compose.yaml"
+      - ".env.example"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (for example, 2.1.0). Leave empty to increment the latest patch version."
+        required: false
+        type: string
 
 permissions:
   contents: write
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release
   cancel-in-progress: false
 
 jobs:
@@ -29,13 +41,41 @@ jobs:
           go-version-file: go.mod
           cache-dependency-path: go.sum
 
-      - name: Validate release tag
+      - name: Determine release version
+        id: release
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED_VERSION: ${{ inputs.version }}
         run: |
-          if [[ ! "${GITHUB_REF_NAME}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
-            echo "Release tag must look like v0.1.0 or v0.1.0-rc.1" >&2
+          set -euo pipefail
+
+          if [[ -n "${REQUESTED_VERSION}" ]]; then
+            version="${REQUESTED_VERSION#v}"
+          else
+            latest_tag="$(gh api "repos/${GITHUB_REPOSITORY}/releases/latest" --jq .tag_name)"
+            latest_version="${latest_tag#v}"
+            if [[ ! "${latest_version}" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+              echo "Latest release tag must be stable semantic versioning, got ${latest_tag}" >&2
+              exit 1
+            fi
+            version="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.$((BASH_REMATCH[3] + 1))"
+          fi
+
+          if [[ ! "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "Release version must look like 2.1.0 or 2.1.0-rc.1" >&2
             exit 1
           fi
+
+          tag="v${version}"
+          if gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${tag}" >/dev/null 2>&1; then
+            echo "Release tag ${tag} already exists" >&2
+            exit 1
+          fi
+
+          echo "version=${version}" >> "${GITHUB_OUTPUT}"
+          echo "tag=${tag}" >> "${GITHUB_OUTPUT}"
+          echo "Preparing OraLab ${version} from ${GITHUB_SHA}"
 
       - name: Test
         run: |
@@ -70,10 +110,11 @@ jobs:
         shell: bash
         env:
           CGO_ENABLED: "0"
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
         run: |
           set -euo pipefail
 
-          version="${GITHUB_REF_NAME#v}"
+          version="${RELEASE_VERSION}"
           ldflags="-s -w -X main.version=${version}"
           mkdir -p dist build/windows-amd64 build/linux-amd64 build/darwin-amd64
 
@@ -92,14 +133,16 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
         run: |
-          version="${GITHUB_REF_NAME#v}"
+          version="${RELEASE_VERSION}"
           prerelease=()
           if [[ "${version}" == *-* ]]; then
             prerelease=(--prerelease)
           fi
-          gh release create "${GITHUB_REF_NAME}" dist/* \
-            --verify-tag \
+          gh release create "${RELEASE_TAG}" dist/* \
+            --target "${GITHUB_SHA}" \
             --generate-notes \
             --title "OraLab ${version}" \
             "${prerelease[@]}"

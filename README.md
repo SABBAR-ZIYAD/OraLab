@@ -35,6 +35,7 @@ irm https://raw.githubusercontent.com/SABBAR-ZIYAD/OraLab/main/install.ps1 | iex
 ```
 
 This downloads the latest verified OraLab release, installs `oralab.exe`, and adds it to your Windows `PATH` so it works from any Command Prompt (`cmd`) or PowerShell window.
+At the end, the installer prints the complete first-run checklist: accept Oracle's registry terms, run `docker login`, start the database, and open SQL*Plus.
 
 Verify the installation (open a new `cmd` or PowerShell window if needed):
 

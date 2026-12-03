@@ -470,7 +470,7 @@ func TestStartAliasAutoInitializesGlobalLab(t *testing.T) {
 func TestInitFromAnyDirectoryTargetsGlobalLab(t *testing.T) {
 	home := t.TempDir()
 	randomDir := t.TempDir()
-	a, _, stderr := testApp(randomDir)
+	a, stdout, stderr := testApp(randomDir)
 	a.userHomeDir = func() (string, error) { return home, nil }
 
 	if code := a.run([]string{"init", "--cpus", "4", "--memory", "6g", "--shm", "1g"}); code != 0 {
@@ -482,6 +482,17 @@ func TestInitFromAnyDirectoryTargetsGlobalLab(t *testing.T) {
 	globalDir := filepath.Join(home, globalLabDirName)
 	if !isProjectDirectory(globalDir) || !regularFile(filepath.Join(globalDir, environmentFile)) {
 		t.Fatalf("init did not populate global lab directory %s", globalDir)
+	}
+	for _, expected := range []string{
+		"https://container-registry.oracle.com/",
+		"docker login container-registry.oracle.com",
+		"oralab up --timeout 3600",
+		"oralab shell",
+		"separate credentials",
+	} {
+		if !strings.Contains(stdout.String(), expected) {
+			t.Fatalf("init output missing %q:\n%s", expected, stdout.String())
+		}
 	}
 }
 

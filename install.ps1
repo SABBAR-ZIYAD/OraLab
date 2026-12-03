@@ -224,7 +224,18 @@ try {
     } else {
         Write-Host "OraLab is installed globally."
     }
-    Write-Host "Next: run 'oralab up' from anywhere to start Oracle Database."
+    Write-Host ""
+    Write-Host "Before the first database start:"
+    Write-Host "  1. Open https://container-registry.oracle.com/"
+    Write-Host "  2. Sign in, open Database > enterprise, and accept Oracle's license terms."
+    Write-Host "  3. Sign Docker in to the registry:"
+    Write-Host "       docker login container-registry.oracle.com"
+    Write-Host "  4. Start Oracle Database from anywhere:"
+    Write-Host "       oralab up --timeout 3600"
+    Write-Host "  5. When Oracle is ready, open SQL*Plus:"
+    Write-Host "       oralab shell"
+    Write-Host ""
+    Write-Host "The Docker registry password and the database password requested by OraLab are separate credentials."
 } finally {
     if (Test-Path $TemporaryDirectory) {
         Remove-Item -Recurse -Force $TemporaryDirectory

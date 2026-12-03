@@ -247,5 +247,18 @@ echo "[OK] Installed $install_dir/oralab"
 "$install_dir/oralab" version
 echo
 echo "OraLab is installed globally.$path_message"
-echo "Next: run 'oralab up' from anywhere to start Oracle Database."
+cat <<'EOF'
+
+Before the first database start:
+  1. Open https://container-registry.oracle.com/
+  2. Sign in, open Database > enterprise, and accept Oracle's license terms.
+  3. Sign Docker in to the registry:
+       docker login container-registry.oracle.com
+  4. Start Oracle Database from anywhere:
+       oralab up --timeout 3600
+  5. When Oracle is ready, open SQL*Plus:
+       oralab shell
+
+The Docker registry password and the database password requested by OraLab are separate credentials.
+EOF
 

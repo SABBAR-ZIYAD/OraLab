@@ -600,10 +600,18 @@ func (a app) initWithOptions(root string, args []string, printNextUp bool) int {
 		return 1
 	}
 	fmt.Fprintf(a.stdout, "Created %s for Oracle Database 19c Enterprise.\n", configPath)
-	fmt.Fprintf(a.stdout, `Before the first pull, complete Oracle's one-time registry setup:
-  %s
-Sign in, open Database > enterprise, and accept the terms. Then use Docker's own login flow for registry credentials.
-Once downloaded, Docker Compose reuses the local image without signing in on every use.
+	fmt.Fprintf(a.stdout, `Before the first database start:
+  1. Open %s
+  2. Sign in, open Database > enterprise, and accept Oracle's license terms.
+  3. Sign Docker in to the registry:
+       docker login container-registry.oracle.com
+  4. Start Oracle Database from anywhere:
+       oralab up --timeout 3600
+  5. When Oracle is ready, open SQL*Plus:
+       oralab shell
+
+The Docker registry password and the database password requested by OraLab are separate credentials.
+Once the image is downloaded, Docker Compose reuses it without requiring a registry login for every start.
 `, oracleRegistryURL)
 	if printNextUp {
 		fmt.Fprintln(a.stdout, "Next: oralab up")
